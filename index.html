@@ -131,9 +131,18 @@
     if (!uniqueItems.length) { target.innerHTML = '<p class="catalog-state">لا توجد منتجات منشورة للعرض حاليًا.</p>'; return; }
     target.innerHTML = uniqueItems.map((item) => {
       const name = String(item.name || "منتج من سوقنا").trim();
-      const category = String(item.category || "").trim();
-      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="live-placeholder">الصورة غير متاحة</span>';
-      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3><p class="live-description">' + escapeHtml(item.description || "شاهد تفاصيل المنتج من خلال تطبيق سوقنا.") + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><span>التفاصيل في التطبيق</span></div></div></article>';
+      const rawCategory = String(item.category || "").trim();
+      const categoryNames = { electronics: "إلكترونيات", phones: "هواتف", grocery: "مواد غذائية" };
+      const category = categoryNames[rawCategory.toLowerCase()] || rawCategory;
+      const rawDescription = String(item.description || "").trim();
+      const looksLikeTechnicalData = /^[{[]/.test(rawDescription) || /"productSubtype"|"brand"|"category"/i.test(rawDescription);
+      const description = !rawDescription || looksLikeTechnicalData
+        ? "شاهد تفاصيل المنتج ومواصفاته من خلال تطبيق سوقنا."
+        : rawDescription;
+      const image = item.image_url
+        ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'live-placeholder\',textContent:\'🛍️\'}))">'
+        : '<span class="live-placeholder" aria-label="لا توجد صورة للمنتج">🛍️</span>';
+      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3><p class="live-description">' + escapeHtml(description) + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><span>التفاصيل في التطبيق</span></div></div></article>';
     }).join("");
   }
   function renderShops(items) {
