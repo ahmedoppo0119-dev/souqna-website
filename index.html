@@ -142,7 +142,8 @@
       const image = item.image_url
         ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'live-placeholder\',textContent:\'🛍️\'}))">'
         : '<span class="live-placeholder" aria-label="لا توجد صورة للمنتج">🛍️</span>';
-      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3><p class="live-description">' + escapeHtml(description) + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><span>التفاصيل في التطبيق</span></div></div></article>';
+      const shopLabel = item.shop_name ? '<span class="product-shop-name">المتجر: ' + escapeHtml(item.shop_name) + '</span>' : '<span class="product-shop-name">منتج من سوقنا</span>';
+      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3>' + shopLabel + '<p class="live-description">' + escapeHtml(description) + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><button class="product-app-link" type="button" onclick="alert(\'لاستكمال مشاهدة تفاصيل المنتج، افتح تطبيق سوقنا وابحث عن اسم المنتج.\')">شاهد في التطبيق</button></div></div></article>';
     }).join("");
   }
   function renderShops(items) {
