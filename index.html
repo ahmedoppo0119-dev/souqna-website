@@ -108,18 +108,32 @@
     const n = Number(value);
     return Number.isFinite(n) ? new Intl.NumberFormat("ar-EG").format(n) + " جنيه" : escapeHtml(value);
   };
-  async function load(type) {
-    const response = await fetch(endpoint + "?type=" + encodeURIComponent(type) + "&limit=12", { headers });
+  async function load(type, limit = 12) {
+    const response = await fetch(endpoint + "?type=" + encodeURIComponent(type) + "&limit=" + limit, { headers });
     if (!response.ok) throw new Error("catalog request failed");
     const payload = await response.json();
     return Array.isArray(payload.data) ? payload.data : [];
   }
+  function removeRapidDuplicates(items) {
+    const seen = new Map();
+    return items.filter((item) => {
+      const key = [item.shop_id ?? "no-shop", String(item.name ?? "").trim().toLocaleLowerCase(), String(item.price ?? ""), String(item.category ?? "").trim().toLocaleLowerCase()].join("|");
+      const created = Date.parse(item.created_at || "") || 0;
+      const previous = seen.get(key);
+      if (previous !== undefined && (!created || !previous || Math.abs(previous - created) <= 120000)) return false;
+      seen.set(key, created);
+      return true;
+    });
+  }
   function renderProducts(items) {
     const target = document.getElementById("live-products");
-    if (!items.length) { target.innerHTML = '<p class="catalog-state">لا توجد منتجات منشورة للعرض حاليًا.</p>'; return; }
-    target.innerHTML = items.map((item) => {
-      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="live-placeholder">🛍️</span>';
-      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body"><span class="live-category">' + escapeHtml(item.category || "منتج") + '</span><h3>' + escapeHtml(item.name || "منتج من سوقنا") + '</h3><p class="live-description">' + escapeHtml(item.description || "اكتشف تفاصيل المنتج من خلال تطبيق سوقنا.") + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><span>من سوقنا</span></div></div></article>';
+    const uniqueItems = removeRapidDuplicates(items).slice(0, 12);
+    if (!uniqueItems.length) { target.innerHTML = '<p class="catalog-state">لا توجد منتجات منشورة للعرض حاليًا.</p>'; return; }
+    target.innerHTML = uniqueItems.map((item) => {
+      const name = String(item.name || "منتج من سوقنا").trim();
+      const category = String(item.category || "").trim();
+      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="live-placeholder">الصورة غير متاحة</span>';
+      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3><p class="live-description">' + escapeHtml(item.description || "شاهد تفاصيل المنتج من خلال تطبيق سوقنا.") + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><span>التفاصيل في التطبيق</span></div></div></article>';
     }).join("");
   }
   function renderShops(items) {
@@ -131,7 +145,7 @@
       return '<article class="shop-card"><div class="shop-image">' + image + '</div><div><span class="live-category">' + escapeHtml(item.category || "متجر") + '</span><h3>' + escapeHtml(item.name || "متجر على سوقنا") + '</h3><p>' + escapeHtml(item.description || "اكتشف منتجات المتجر من خلال تطبيق سوقنا.") + '</p><small>' + (place || "متجر مشارك في سوقنا") + '</small></div></article>';
     }).join("");
   }
-  load("products").then(renderProducts).catch(() => { document.getElementById("live-products").innerHTML = '<p class="catalog-state">تعذر تحميل المنتجات الآن. حاول مرة أخرى لاحقًا.</p>'; });
+  load("products", 30).then(renderProducts).catch(() => { document.getElementById("live-products").innerHTML = '<p class="catalog-state">تعذر تحميل المنتجات الآن. حاول مرة أخرى لاحقًا.</p>'; });
   load("shops").then(renderShops).catch(() => { document.getElementById("live-shops").innerHTML = '<p class="catalog-state">تعذر تحميل المتاجر الآن. حاول مرة أخرى لاحقًا.</p>'; });
 })();
 </script>
