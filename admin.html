@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة سوقنا | Souqna Admin</title>
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<main class="shell">
+  <header class="top"><a class="brand" href="index.html"><span>س</span><b>سوقنا <small>لوحة الإدارة</small></b></a><span class="secure">دخول آمن للمالك</span></header>
+  <section id="loginPanel" class="panel login-panel">
+    <div class="mark">س</div><p class="eyebrow">SOUQNA ADMIN</p><h1>مرحبًا بك في إدارة سوقنا</h1><p class="muted">سجّل الدخول بحساب المالك المعتمد لإدارة الموقع الرسمي.</p>
+    <form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required placeholder="البريد المسجل لحسابك"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required placeholder="كلمة المرور"><button type="submit" id="loginButton">تسجيل الدخول</button><p id="loginMessage" class="message" role="alert"></p></form>
+    <p class="tiny">الدخول متاح لحساب المالك المصرّح به فقط.</p>
+  </section>
+  <section id="dashboard" class="hidden">
+    <div class="welcome"><div><p class="eyebrow">لوحة التحكم</p><h1>إدارة موقع سوقنا</h1><p id="signedInAs" class="muted"></p></div><button id="logoutButton" class="secondary">تسجيل الخروج</button></div>
+    <div class="stats">
+      <article class="stat"><span>المنتجات المنشورة</span><b id="productsCount">—</b></article>
+      <article class="stat"><span>المتاجر</span><b id="shopsCount">—</b></article>
+      <article class="stat"><span>الإعلانات النشطة</span><b id="adsCount">—</b></article>
+      <article class="stat"><span>إعلانات المستعمل</span><b id="usedCount">—</b></article>
+    </div>
+    <section class="panel next"><h2>أقسام الإدارة</h2><div class="tiles"><div class="tile"><b>المنتجات والمتاجر</b><span>عرض بيانات الكتالوج المنشور</span></div><div class="tile"><b>الإعلانات والعروض</b><span>متابعة الإعلانات النشطة</span></div><div class="tile"><b>محتوى الموقع</b><span>إعداد الصفحة الرئيسية وروابط التواصل</span></div><div class="tile"><b>الإحصائيات</b><span>ملخص بيانات الموقع</span></div></div><p class="note">دي المرحلة الأولى من لوحة الإدارة. أدوات الإضافة والتعديل والنشر هتتفتح بعد تجهيز صلاحيات كل قسم واختبارها؛ حاليًا لا يوجد تعديل مباشر على بيانات التطبيق من هذه الصفحة.</p></section>
+  </section>
+  <footer>© 2026 سوقنا Souqna — لوحة خاصة بإدارة الموقع الرسمي</footer>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase = createClient("https://mqdskheimwtgnekszjxt.supabase.co","sb_publishable_hAvTqtFmwpreVLl38w9G6g_YB_U4pb1");
+const $ = (id) => document.getElementById(id);
+const endpoint = "https://mqdskheimwtgnekszjxt.supabase.co/functions/v1/website-admin";
+function showLogin(message="") { $("loginPanel").classList.remove("hidden"); $("dashboard").classList.add("hidden"); $("loginMessage").textContent=message; }
+async function showDashboard(session) {
+  $("loginPanel").classList.add("hidden"); $("dashboard").classList.remove("hidden");
+  $("signedInAs").textContent=session.user.email || "حساب المالك";
+  const response=await fetch(endpoint,{method:"POST",headers:{apikey:"sb_publishable_hAvTqtFmwpreVLl38w9G6g_YB_U4pb1",Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"summary"})});
+  const data=await response.json();
+  if(!response.ok) { await supabase.auth.signOut(); showLogin(data.error || "تعذر التحقق من صلاحية الحساب."); return; }
+  $("productsCount").textContent=data.summary.products;
+  $("shopsCount").textContent=data.summary.shops;
+  $("adsCount").textContent=data.summary.activeAds;
+  $("usedCount").textContent=data.summary.usedListings;
+}
+$("loginForm").addEventListener("submit",async(e)=>{e.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="جارٍ التحقق...";$("loginMessage").textContent="";const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginButton").disabled=false;$("loginButton").textContent="تسجيل الدخول";if(error){showLogin("تعذر تسجيل الدخول. راجع البريد وكلمة المرور.");return;}await showDashboard(data.session);});
+$("logoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();showLogin("تم تسجيل الخروج.");});
+const {data:{session}}=await supabase.auth.getSession();
+if(session) await showDashboard(session);
+</script>
+</body></html>
