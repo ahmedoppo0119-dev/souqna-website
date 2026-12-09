@@ -19,7 +19,7 @@
 .live-card:hover,.shop-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1b3a2412}
 .live-image{height:175px;background:#f3f8f4;display:grid;place-items:center;overflow:hidden}
 .live-image img,.shop-image img{width:100%;height:100%;object-fit:cover;display:block}
-.live-placeholder,.shop-placeholder{font-size:43px}
+.live-placeholder,.shop-placeholder{font-size:43px}\n.live-placeholder{width:100%;height:100%;display:grid;place-items:center;font-size:42px;color:#168365;background:linear-gradient(145deg,#f5faf6,#eaf5ee)}
 .live-card-body{padding:14px}
 .live-category{display:inline-block;color:var(--green);font-size:10px;font-weight:900}
 .live-card h3,.shop-card h3{font-size:14px;line-height:1.5;margin:5px 0}
