@@ -71,7 +71,16 @@
       <article class="category-card cat-lilac"><span class="category-icon">🧱</span><div><h3>الخامات والمواد</h3><p>احتياجات البناء والتشطيب</p></div><span class="card-arrow">↙</span></article>
       <article class="category-card cat-mint"><span class="category-icon">🧰</span><div><h3>الصنايعية والخدمات</h3><p>خدمات ومهنيون بالقرب منك</p></div><span class="card-arrow">↙</span></article>
     </div>
-    <p class="section-footnote">الأقسام المعروضة للتعريف بالمنصة؛ تصفح الإعلانات والشراء يتم من خلال تطبيق سوقنا.</p>
+    <p class="section-footnote">تظهر هنا أحدث المنتجات والمتاجر المنشورة على سوقنا. تصفح تفاصيل الشراء من خلال التطبيق.</p>
+  </section>
+
+  <section class="section live-catalog" id="live-catalog">
+    <div class="section-heading"><div><span class="eyebrow">من سوقنا مباشرة</span><h2>أحدث المنتجات</h2><p>منتجات حقيقية مضافة من المتاجر على سوقنا.</p></div><span class="heading-chip">تحديث تلقائي <b>●</b></span></div>
+    <div id="live-products" class="live-grid" aria-live="polite"><p class="catalog-state">جاري تحميل المنتجات…</p></div>
+    <div class="catalog-divider"></div>
+    <div class="section-heading"><div><span class="eyebrow">اكتشف البائعين</span><h2>متاجر على سوقنا</h2><p>تعرّف على المتاجر المشاركة في السوق.</p></div></div>
+    <div id="live-shops" class="shop-grid" aria-live="polite"><p class="catalog-state">جاري تحميل المتاجر…</p></div>
+    <p class="section-footnote">الموقع مخصص للتصفح والتعريف بالمنتجات والمتاجر. إتمام الشراء ومتابعة الطلبات من خلال تطبيق سوقنا.</p>
   </section>
 
   <section class="how-section" id="how">
@@ -86,5 +95,45 @@
 </main>
 
 <footer class="site-footer"><div class="footer-main"><a class="brand footer-brand" href="index.html"><span class="brand-mark">س</span><span class="brand-copy">سوقنا<small>سوق منطقتك</small></span></a><p>سوقنا… اختيارات أقرب وتجربة أسهل.</p><nav aria-label="روابط مساعدة"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">الشروط والأحكام</a><a href="contact.html">تواصل معنا</a><a href="mailto:info@sooqnaapp.com">البريد الإلكتروني</a></nav></div><div class="footer-bottom"><span>© 2026 سوقنا Souqna — جميع الحقوق محفوظة</span><span>صُنع ليقرّب السوق منك <b>♥</b></span></div></footer>
+<script>
+(() => {
+  const endpoint = "https://mqdskheimwtgnekszjxt.supabase.co/functions/v1/website-catalog";
+  const publicKey = "sb_publishable_hAvTqtFmwpreVLl38w9G6g_Y";
+  const headers = { apikey: publicKey };
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+  const priceText = (value) => {
+    if (value === null || value === undefined || value === "") return "السعر حسب التفاصيل";
+    const n = Number(value);
+    return Number.isFinite(n) ? new Intl.NumberFormat("ar-EG").format(n) + " جنيه" : escapeHtml(value);
+  };
+  async function load(type) {
+    const response = await fetch(endpoint + "?type=" + encodeURIComponent(type) + "&limit=12", { headers });
+    if (!response.ok) throw new Error("catalog request failed");
+    const payload = await response.json();
+    return Array.isArray(payload.data) ? payload.data : [];
+  }
+  function renderProducts(items) {
+    const target = document.getElementById("live-products");
+    if (!items.length) { target.innerHTML = '<p class="catalog-state">لا توجد منتجات منشورة للعرض حاليًا.</p>'; return; }
+    target.innerHTML = items.map((item) => {
+      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="live-placeholder">🛍️</span>';
+      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body"><span class="live-category">' + escapeHtml(item.category || "منتج") + '</span><h3>' + escapeHtml(item.name || "منتج من سوقنا") + '</h3><p class="live-description">' + escapeHtml(item.description || "اكتشف تفاصيل المنتج من خلال تطبيق سوقنا.") + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><span>من سوقنا</span></div></div></article>';
+    }).join("");
+  }
+  function renderShops(items) {
+    const target = document.getElementById("live-shops");
+    if (!items.length) { target.innerHTML = '<p class="catalog-state">لا توجد متاجر منشورة للعرض حاليًا.</p>'; return; }
+    target.innerHTML = items.map((item) => {
+      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="shop-placeholder">🏪</span>';
+      const place = [item.area, item.governorate].filter(Boolean).map(escapeHtml).join("، ");
+      return '<article class="shop-card"><div class="shop-image">' + image + '</div><div><span class="live-category">' + escapeHtml(item.category || "متجر") + '</span><h3>' + escapeHtml(item.name || "متجر على سوقنا") + '</h3><p>' + escapeHtml(item.description || "اكتشف منتجات المتجر من خلال تطبيق سوقنا.") + '</p><small>' + (place || "متجر مشارك في سوقنا") + '</small></div></article>';
+    }).join("");
+  }
+  load("products").then(renderProducts).catch(() => { document.getElementById("live-products").innerHTML = '<p class="catalog-state">تعذر تحميل المنتجات الآن. حاول مرة أخرى لاحقًا.</p>'; });
+  load("shops").then(renderShops).catch(() => { document.getElementById("live-shops").innerHTML = '<p class="catalog-state">تعذر تحميل المتاجر الآن. حاول مرة أخرى لاحقًا.</p>'; });
+})();
+</script>
 </body>
 </html>
