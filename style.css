@@ -52,3 +52,34 @@
 .social-instagram{background:#fcecf4;color:#c13584}
 .social-instagram .social-icon{background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7);color:#fff;font-size:19px}
 @media(max-width:640px){.footer-social{gap:8px}.footer-social-title{margin-bottom:4px}.footer-social .social-link{padding:8px 12px;font-size:11px}}
+
+
+/* Responsive layout for the standalone policy, contact and account pages */
+.top{max-width:1100px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line)}
+.top .logo{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:25px;font-weight:900}
+.top .brand{gap:10px;color:var(--ink);font-size:19px;line-height:1.3}
+.top .brand small{display:block;color:var(--muted);font-size:10px;font-weight:700}
+.top nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.top nav a{color:#64736b;text-decoration:none;font-size:13px;font-weight:700}
+.top nav a:hover{color:var(--green)}
+.doc{width:100%;max-width:900px;margin:42px auto;padding:0 28px}
+.doc h1{font-size:clamp(30px,5vw,48px);line-height:1.4;letter-spacing:0;margin:18px 0 22px;overflow-wrap:anywhere}
+.doc h2{font-size:clamp(21px,3vw,28px);line-height:1.5;margin:34px 0 12px}
+.doc p,.doc li{font-size:16px;line-height:2;overflow-wrap:anywhere}
+.doc ul,.doc ol{padding-right:25px}
+.contact-card{margin:28px 0;padding:24px;border:1px solid var(--line);border-radius:18px;background:#fbfdfb}
+.contact-card h2{margin-top:0}
+.doc .btn{display:inline-flex;background:var(--green);color:#fff;padding:11px 18px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:800}
+body>footer{margin-top:50px;padding:20px 18px;text-align:center;background:#f4f8f5;color:var(--muted);font-size:12px}
+@media(max-width:640px){
+  .top{padding:12px 16px;flex-wrap:wrap;gap:12px}
+  .top .brand{font-size:17px}
+  .top nav{width:100%;justify-content:flex-start;gap:16px;padding-top:9px;border-top:1px solid var(--line)}
+  .top nav a{font-size:12px}
+  .doc{margin:26px auto;padding:0 18px}
+  .doc h1{font-size:clamp(27px,8vw,38px);line-height:1.45}
+  .doc h2{font-size:23px;margin-top:28px}
+  .doc p,.doc li{font-size:15px;line-height:1.95}
+  .contact-card{padding:18px 15px}
+  .doc .btn{max-width:100%;white-space:normal}
+}
