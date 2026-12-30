@@ -206,9 +206,7 @@
         : '<span class="live-placeholder" aria-label="لا توجد صورة للمنتج">🛍️</span>';
       const shopLabel = item.shop_name ? '<span class="product-shop-name">المتجر: ' + escapeHtml(item.shop_name) + '</span>' : '<span class="product-shop-name">منتج من سوقنا برق</span>';
       const productUrl = 'https://www.sooqnaapp.com/product/' + encodeURIComponent(item.id);
-      const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.souqna.barq';
-      const appIntentUrl = 'intent://' + productUrl.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.souqna.barq;S.browser_fallback_url=' + encodeURIComponent(playStoreUrl) + ';end';
-      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3>' + shopLabel + '<p class="live-description">' + escapeHtml(description) + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><a class="product-app-link" href="' + appIntentUrl + '">شاهد في التطبيق</a></div></div></article>';
+      return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3>' + shopLabel + '<p class="live-description">' + escapeHtml(description) + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><a class="product-app-link" href="' + productUrl + '">شاهد في التطبيق</a></div></div></article>';
     }).join("");
   }
   function renderShops(items) {
