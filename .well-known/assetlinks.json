@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.souqna.barq",
+      "sha256_cert_fingerprints": [
+        "4C:9A:60:BA:98:98:08:74:EE:1B:25:02:F3:23:44:98:D2:18:75:40:7D:D3:59:5E:8B:F0:5C:A7:2A:5A:78:D7",
+        "E7:07:25:4B:09:A0:1B:05:81:28:4A:F7:CE:C5:EC:C2:F9:7C:5D:94:56:56:26:E0:70:04:B8:12:1A:C0:BF:6D",
+        "B8:35:1B:52:3A:9B:AB:D1:32:0E:BB:97:AC:EC:FA:CB:D7:2C:A6:BE:57:7B:3A:7F:0C:88:45:E1:39:B5:E4:B1"
+      ]
+    }
+  }
+]
