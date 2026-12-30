@@ -1,4 +1,4 @@
-const CACHE_NAME = "souqna-pwa-v3";
+const CACHE_NAME = "souqna-pwa-v4";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [OFFLINE_URL, "/manifest.webmanifest", "/assets/Souqna-Barq-Official-Logo.jpg", "/style.css?v=20261213-official-logo-v2"];
 self.addEventListener("install", (event) => {
