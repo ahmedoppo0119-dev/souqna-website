@@ -7,6 +7,11 @@
 <link rel="canonical" href="https://www.sooqnaapp.com/">
 <meta name="description" content="سوقنا برق (SOUQNA BARQ) منصة تسوق محلية في مصر تجمع المتاجر والمنتجات والخدمات والإعلانات في مكان واحد. اكتشف سوق منطقتك وتصفح اختيارات متنوعة من خلال تطبيق سوقنا برق.">
 <meta name="theme-color" content="#087f5b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/Souqna-Barq-Official-Logo.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="سوقنا برق">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:site_name" content="سوقنا برق">
@@ -217,6 +222,11 @@
   load("products", 30).then(renderProducts).catch(() => { document.getElementById("live-products").innerHTML = '<p class="catalog-state">تعذر تحميل المنتجات الآن. حاول مرة أخرى لاحقًا.</p>'; });
   load("shops").then(renderShops).catch(() => { document.getElementById("live-shops").innerHTML = '<p class="catalog-state">تعذر تحميل المتاجر الآن. حاول مرة أخرى لاحقًا.</p>'; });
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>
