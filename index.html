@@ -220,8 +220,43 @@
       return '<a class="shop-card" href="' + shopUrl + '" style="color:inherit;text-decoration:none"><div class="shop-image">' + image + '</div><div><span class="live-category">' + escapeHtml(item.category || "متجر") + '</span><h3>' + escapeHtml(item.name || "متجر على سوقنا برق") + '</h3><p>' + escapeHtml(item.description || "اكتشف منتجات المتجر من خلال تطبيق سوقنا برق.") + '</p><small>' + (place || "متجر مشارك في سوقنا برق") + '</small></div></a>';
     }).join("");
   }
-  load("products", 30).then(renderProducts).catch(() => { document.getElementById("live-products").innerHTML = '<p class="catalog-state">تعذر تحميل المنتجات الآن. حاول مرة أخرى لاحقًا.</p>'; });
-  load("shops").then(renderShops).catch(() => { document.getElementById("live-shops").innerHTML = '<p class="catalog-state">تعذر تحميل المتاجر الآن. حاول مرة أخرى لاحقًا.</p>'; });
+  const catalogCacheKeys = {
+    products: "souqna-pwa-catalog-products-v1",
+    shops: "souqna-pwa-catalog-shops-v1"
+  };
+  function saveCatalogCache(type, items) {
+    try {
+      localStorage.setItem(catalogCacheKeys[type], JSON.stringify({ savedAt: Date.now(), items }));
+    } catch (_) {
+      // Storage may be unavailable or full; keep live catalog behavior unchanged.
+    }
+  }
+  function readCatalogCache(type) {
+    try {
+      const raw = localStorage.getItem(catalogCacheKeys[type]);
+      if (!raw) return null;
+      const cached = JSON.parse(raw);
+      return cached && Array.isArray(cached.items) ? cached : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function showCachedCatalog(type, render, emptyMessage) {
+    const cached = readCatalogCache(type);
+    const target = document.getElementById(type === "products" ? "live-products" : "live-shops");
+    if (cached && cached.items.length) {
+      render(cached.items);
+      target.insertAdjacentHTML("afterbegin", '<p class="catalog-state">تعرض بيانات محفوظة من آخر زيارة، وقد لا تكون محدثة.</p>');
+    } else {
+      target.innerHTML = '<p class="catalog-state">' + emptyMessage + '</p>';
+    }
+  }
+  load("products", 30)
+    .then((items) => { saveCatalogCache("products", items); renderProducts(items); })
+    .catch(() => showCachedCatalog("products", renderProducts, "تعذر تحميل المنتجات، ولا توجد بيانات محفوظة بعد."));
+  load("shops")
+    .then((items) => { saveCatalogCache("shops", items); renderShops(items); })
+    .catch(() => showCachedCatalog("shops", renderShops, "تعذر تحميل المتاجر، ولا توجد بيانات محفوظة بعد."));
 })();
 </script>
 <script>
