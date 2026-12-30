@@ -13,16 +13,10 @@
   "theme_color": "#087f5b",
   "icons": [
     {
-      "src": "/assets/Souqna-Barq-Official-Logo.jpg",
-      "sizes": "any",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
       "src": "/pwa-icon.svg",
-      "sizes": "any",
+      "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
