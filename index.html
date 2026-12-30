@@ -200,7 +200,7 @@
         ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'live-placeholder\',textContent:\'🛍️\'}))">'
         : '<span class="live-placeholder" aria-label="لا توجد صورة للمنتج">🛍️</span>';
       const shopLabel = item.shop_name ? '<span class="product-shop-name">المتجر: ' + escapeHtml(item.shop_name) + '</span>' : '<span class="product-shop-name">منتج من سوقنا برق</span>';
-      const productUrl = '/?product=' + encodeURIComponent(item.id);
+      const productUrl = '/product/' + encodeURIComponent(item.id);
       return '<article class="live-card"><div class="live-image">' + image + '</div><div class="live-card-body">' + (category.length > 1 ? '<span class="live-category">' + escapeHtml(category) + '</span>' : '') + '<h3>' + escapeHtml(name) + '</h3>' + shopLabel + '<p class="live-description">' + escapeHtml(description) + '</p><div class="live-card-bottom"><b>' + priceText(item.price) + '</b><a class="product-app-link" href="' + productUrl + '">شاهد في التطبيق</a></div></div></article>';
     }).join("");
   }
@@ -210,7 +210,7 @@
     target.innerHTML = items.map((item) => {
       const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="shop-placeholder">🏪</span>';
       const place = [item.area, item.governorate].filter(Boolean).map(escapeHtml).join("، ");
-      const shopUrl = '/?shop=' + encodeURIComponent(item.id);
+      const shopUrl = '/shop/' + encodeURIComponent(item.id);
       return '<a class="shop-card" href="' + shopUrl + '" style="color:inherit;text-decoration:none"><div class="shop-image">' + image + '</div><div><span class="live-category">' + escapeHtml(item.category || "متجر") + '</span><h3>' + escapeHtml(item.name || "متجر على سوقنا برق") + '</h3><p>' + escapeHtml(item.description || "اكتشف منتجات المتجر من خلال تطبيق سوقنا برق.") + '</p><small>' + (place || "متجر مشارك في سوقنا برق") + '</small></div></a>';
     }).join("");
   }
